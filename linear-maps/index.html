@@ -1,0 +1,489 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#090E1A}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Linear maps</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="A 2×2 matrix as a map of the plane: drag the images of e1 and e2, watch the grid deform, the unit square become a parallelogram of signed area det A, and the unit circle become an ellipse with semi-axes σ1 and σ2.">
+<style>
+/* Fixed dark design (Lukas' palette): title as a question, one sentence, scene (the plane), control row matrix | results | options, folded details, footer. */
+:root{
+  color-scheme:dark;
+  --bg:#0E1626; --panel:#142035; --line:#26324A; --text:#d6d6d6;
+  --muted:#8e8e94; --strong:#f4f4f4; --radius:14px;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--text);margin:0}
+body{font:15px/1.55 var(--font)}
+.wrap{max-width:1240px;margin:0 auto;padding-block:28px 36px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:1.65rem;line-height:1.25;font-weight:600;margin:0 0 6px;color:var(--strong);text-wrap:balance}
+.lead{margin:0 0 16px;color:var(--muted);max-width:80ch}
+.scene{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.scene canvas{display:block;width:100%;touch-action:none;user-select:none;-webkit-user-select:none;cursor:default}
+.controls{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:14px;margin-top:14px}
+@media (max-width:860px){.controls{grid-template-columns:1fr}}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px 16px;min-width:0}
+.box h2{font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 12px;font-weight:600}
+.slider{margin-bottom:12px}
+.slider .row{display:flex;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums}
+.slider .row span:last-child{color:var(--strong);white-space:nowrap}
+input[type=range]{width:100%;margin:6px 0 0;accent-color:#d6d6d6}
+.matrix{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.matrix .lbl{color:var(--strong);font-weight:600;white-space:nowrap}
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,84px));gap:6px;padding:6px 10px;border-left:2px solid #5C6B88;border-right:2px solid #5C6B88;border-radius:8px}
+.mgrid input{width:100%;min-width:0;background:var(--bg);color:var(--strong);border:1px solid #36456A;border-radius:8px;padding:6px 8px;font:inherit;font-variant-numeric:tabular-nums;text-align:right}
+.mgrid input:invalid{border-color:#8a5a5a}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;font-variant-numeric:tabular-nums;margin:0}
+.kv dt{color:var(--muted);min-width:0;white-space:nowrap}
+.kv dd{margin:0;text-align:right;color:var(--strong);min-width:0;overflow-wrap:anywhere}
+.kv .sep{grid-column:1/-1;border-top:1px solid var(--line);margin:3px 0}
+.kv .verdict{grid-column:1/-1;color:var(--strong);padding:2px 0}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.pill,.btn{border:1px solid #36456A;background:transparent;color:var(--text);border-radius:999px;padding:6px 13px;font:inherit;font-size:.9rem;cursor:pointer}
+.pill[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
+.pill:hover,.btn:hover{border-color:#5C6B88}
+.btn:disabled{opacity:.45;cursor:default}
+.pill:focus-visible,.btn:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid #f4f4f4;outline-offset:2px}
+.btnrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
+.sub{font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:4px 0 8px}
+.note{font-size:.85rem;color:var(--muted);margin:8px 0 0}
+details{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);margin-top:14px;padding:0 16px}
+summary{cursor:pointer;padding:13px 0;font-weight:600;color:var(--strong)}
+details[open] summary{border-bottom:1px solid var(--line);margin-bottom:10px}
+details .inner{padding-bottom:14px;max-width:84ch}
+a{color:var(--strong)}
+.f{font-family:var(--mono);font-size:.9rem;color:var(--strong);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;display:block;overflow-x:auto;white-space:nowrap;margin:8px 0}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;margin:8px 0;min-width:520px}
+th,td{padding:5px 12px 5px 0;text-align:right;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:500}
+th:first-child,td:first-child{text-align:left}
+footer{margin-top:26px;color:var(--muted);font-size:.85rem}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+
+<div class="wrap">
+  <h1>What does a matrix do to the plane?</h1>
+  <p class="lead">Drag the tips of Ae₁ and Ae₂: the columns of A say where the two unit vectors go, and the whole grid follows.</p>
+
+  <div class="scene">
+    <canvas id="scene" aria-label="The plane with axes x₁ and x₂. The faint grid and the dashed unit square are the plane before the map. The arrows Ae₁ and Ae₂ are the columns of the matrix A and can be dragged; the deformed grid and the shaded parallelogram are the plane after the map, labelled with its signed area det A. Optionally the unit circle and its image ellipse with semi-axes σ₁ and σ₂, and a test vector x with its image Ax."></canvas>
+  </div>
+
+  <div class="controls">
+    <section class="box" aria-labelledby="h-m">
+      <h2 id="h-m">The matrix A</h2>
+      <div class="matrix">
+        <span class="lbl">A =</span>
+        <div class="mgrid" role="group" aria-label="Matrix entries, first column is Ae₁, second column is Ae₂">
+          <input id="m-a" type="number" step="0.05" min="-3" max="3" aria-label="a, first entry of Ae₁">
+          <input id="m-b" type="number" step="0.05" min="-3" max="3" aria-label="b, first entry of Ae₂">
+          <input id="m-c" type="number" step="0.05" min="-3" max="3" aria-label="c, second entry of Ae₁">
+          <input id="m-d" type="number" step="0.05" min="-3" max="3" aria-label="d, second entry of Ae₂">
+        </div>
+      </div>
+      <div class="slider"><div class="row"><label for="sl-t">morph from I to A, t</label><span id="val-t"></span></div>
+        <input type="range" id="sl-t" min="0" max="1" step="0.01"></div>
+      <div class="btnrow">
+        <button class="btn" id="btn-start" type="button">▶ Start again</button>
+        <button class="btn" id="btn-pause" type="button">⏸ Pause</button>
+      </div>
+      <p class="note" id="rate-note"></p>
+    </section>
+
+    <section class="box" aria-labelledby="h-res">
+      <h2 id="h-res">Results</h2>
+      <dl class="kv" id="results"></dl>
+    </section>
+
+    <section class="box" aria-labelledby="h-op">
+      <h2 id="h-op">Options</h2>
+      <div class="sub">Try</div>
+      <div class="pills" role="group" aria-label="Example matrices" id="presets"></div>
+      <div class="sub">Show</div>
+      <div class="pills" role="group" aria-label="What to show">
+        <button class="pill" type="button" data-show="grid">deformed grid</button>
+        <button class="pill" type="button" data-show="svd">circle → ellipse (σ₁, σ₂)</button>
+        <button class="pill" type="button" data-show="x">test vector x</button>
+      </div>
+      <div class="sub">Playback of the morph</div>
+      <div class="pills" role="group" aria-label="Playback duration">
+        <button class="pill" type="button" data-rate="1">I → A in 1 s</button>
+        <button class="pill" type="button" data-rate="2.5">2.5 s</button>
+        <button class="pill" type="button" data-rate="6">6 s</button>
+      </div>
+      <p class="note" id="preset-note"></p>
+    </section>
+  </div>
+
+  <details id="how">
+    <summary>How it works</summary>
+    <div class="inner">
+      <p><b>Controls.</b> Drag the two arrow tips Ae₁ and Ae₂ (they snap to quarter units), or type the four entries. Drag the hollow point x to move the test vector. The slider t and “Start again” blend the identity into A, M(t) = (1 − t) I + t A, at a constant rate, so you can watch the plane deform. The pills give typical matrices and switch the circle, the grid and the test vector on and off.</p>
+      <p><b>Statement.</b> A map is linear if A(λx + μy) = λAx + μAy. Then it is fixed by where it sends the two basis vectors, and those images are the columns of the matrix:</p>
+      <span class="f">A = ( Ae₁  Ae₂ ) = ( a  b ; c  d ),     A x = x₁ · Ae₁ + x₂ · Ae₂</span>
+      <p>The test vector shows this: go x₁ times along Ae₁, then x₂ times along Ae₂ (dashed), and you land on Ax. Straight lines stay straight, parallel lines stay parallel, equal spacing stays equal, and 0 stays at 0. That is why the grid deforms into a grid of identical parallelograms.</p>
+      <p><b>Determinant.</b> The unit square spanned by e₁ and e₂ goes to the parallelogram spanned by Ae₁ and Ae₂. Its signed area is</p>
+      <span class="f">det A = a d − b c = area of the parallelogram, with sign + if Ae₁ → Ae₂ turns counter-clockwise (like e₁ → e₂), − if the orientation is reversed</span>
+      <p>Every grid cell has the same image area, so every region R is scaled by the same factor: area(A R) = |det A| · area(R). If det A = 0, Ae₁ and Ae₂ lie on one line: the whole plane is squashed onto that line (rank 1) or onto 0 (rank 0), and A cannot be inverted.</p>
+      <p><b>Circle to ellipse (singular values).</b> The unit circle goes to an ellipse. Its semi-axes have the lengths σ₁ ≥ σ₂ ≥ 0, the singular values. They are the square roots of the eigenvalues of AᵀA:</p>
+      <span class="f">σ₁,₂² = ( S ± √(S² − 4 det²A) ) / 2,   S = a² + b² + c² + d²,     σ₁ σ₂ = |det A|</span>
+      <p>The dashed directions v₁, v₂ on the circle are perpendicular, and so are their images σ₁u₁ = Av₁ and σ₂u₂ = Av₂: A = U Σ Vᵀ is “turn, stretch along the axes, turn”. The ellipse area is π σ₁ σ₂ = π |det A|.</p>
+      <p><b>Where it comes back.</b> The <a href="https://lukasschreyoegg.github.io/analysis-visualizations/vector-calculus/change-of-variables/index.html">change of variables</a> uses exactly this area factor locally: |det DΦ| is the determinant of the Jacobian, r for polar and r² sin θ for spherical coordinates. Directions that A only stretches are the eigenvectors; for symmetric A the ellipse axes are the eigenvectors and the singular values are |λ| (see quadratic forms and the Hessian at <a href="https://lukasschreyoegg.github.io/analysis-visualizations/several-variables/critical-points/index.html">critical points</a>). Least squares and projections are linear maps with det = 0. In physics: the inertia tensor maps ω to L (the principal axes of <a href="https://lukasschreyoegg.github.io/mechanics-visualizations/rigid-body/free-rotation/index.html">free rotation</a>), the stress tensor maps a surface normal to a force, a Lorentz boost in the (ct, x) plane is a linear map with det = 1, and a rotation matrix is the case σ₁ = σ₂ = 1, det = +1.</p>
+      <p><b>Limits of the picture.</b> Entries are limited to −3 … 3 so that the picture stays readable; the view zooms after you let go. The morph (1 − t) I + t A is only a way to watch the map appear; it is not how the map “moves” points. For example a rotation by 180° passes through the zero matrix halfway. Only 2 × 2 real matrices are shown; in 3D the parallelogram becomes a parallelepiped with volume |det A|. Numbers are double precision.</p>
+    </div>
+  </details>
+
+  <details id="check">
+    <summary>Check: numerical vs. analytical</summary>
+    <div class="inner" id="check-body"></div>
+  </details>
+
+  <footer>Built with Claude (Anthropic) as coding assistant. Idea and physics checks: Lukas Schreyögg.</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const cv=$('scene'),ctx=cv.getContext('2d');
+const COL={panel:'#142035',text:'#d6d6d6',muted:'#8e8e94',strong:'#f4f4f4',
+  grid0:'rgba(214,214,214,0.06)',axis:'rgba(214,214,214,0.30)',grid1:'rgba(214,214,214,0.17)',
+  e2:'#a9a9b0',help:'rgba(244,244,244,0.45)',fill:'rgba(214,214,214,0.11)',ghost:'rgba(244,244,244,0.55)'};
+const FONT='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+const PI=Math.PI,TWO_PI=2*PI,DEG=PI/180;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const EMAX=3;
+
+/* ---------- small linear algebra (M = [a, b, c, d] means ( a b ; c d )) ---------- */
+const app=(M,p)=>[M[0]*p[0]+M[1]*p[1],M[2]*p[0]+M[3]*p[1]];
+const det=M=>M[0]*M[3]-M[1]*M[2];
+const len=p=>Math.hypot(p[0],p[1]);
+const addv=(p,q)=>[p[0]+q[0],p[1]+q[1]];
+const scl=(p,s)=>[p[0]*s,p[1]*s];
+function svd(M){
+  const [a,b,c,d]=M,S=a*a+b*b+c*c+d*d,D=det(M);
+  const disc=Math.sqrt(Math.max(0,S*S-4*D*D));
+  const s1=Math.sqrt((S+disc)/2),s2=s1>1e-14?Math.abs(D)/s1:0;
+  // right singular vectors: eigenvectors of A^T A = ( a²+c²  ab+cd ; ab+cd  b²+d² )
+  const th=0.5*Math.atan2(2*(a*b+c*d),(a*a+c*c)-(b*b+d*d));
+  const v1=[Math.cos(th),Math.sin(th)],v2=[-Math.sin(th),Math.cos(th)];
+  return {s1,s2,v1,v2,Av1:app(M,v1),Av2:app(M,v2),S,th};
+}
+
+/* ---------- formatting ---------- */
+const SUP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const sup=n=>String(n).split('').map(c=>SUP[c]||c).join('');
+function fnum(x,d){if(d===undefined)d=3;if(!isFinite(x))return '—';if(Math.abs(x)<0.5*Math.pow(10,-d))return '0';
+  let s=x.toFixed(d);if(s.indexOf('.')>=0)s=s.replace(/0+$/,'').replace(/\.$/,'');if(s==='-0')s='0';return s.replace(/^-/,'−');}
+const fv=(p,d)=>'('+fnum(p[0],d===undefined?2:d)+', '+fnum(p[1],d===undefined?2:d)+')';
+const fe=v=>{if(v===0)return '0';const s=v.toExponential(1);return s.replace(/e([+-])(\d+)/,(m,sg,e)=>'·10'+sup((sg==='-'?'-':'')+e)).replace(/^1\.0·/,'');};
+
+/* ---------- state ---------- */
+const PRESETS=[
+  ['general',[1.25,-0.5,0.5,1],'A general invertible matrix: the square becomes a parallelogram.'],
+  ['rotation 30°',[Math.cos(30*DEG),-Math.sin(30*DEG),Math.sin(30*DEG),Math.cos(30*DEG)],'Rotation: lengths and areas stay, det A = 1, σ₁ = σ₂ = 1.'],
+  ['shear',[1,1,0,1],'Shear: the square tilts but keeps its area, det A = 1.'],
+  ['stretch',[2,0,0,0.5],'Stretch along the axes: the axes are the ellipse axes, det A = σ₁σ₂ = 1.'],
+  ['reflection',[0,1,1,0],'Reflection at the line x₁ = x₂: same area, orientation reversed, det A = −1.'],
+  ['det = 0',[1,2,0.5,1],'Ae₂ = 2·Ae₁: the whole plane is squashed onto one line, det A = 0.'],
+  ['symmetric',[1.5,0.5,0.5,1],'Symmetric: the ellipse axes are the eigenvectors, at right angles.']
+];
+const state={M:PRESETS[0][1].slice(),t:1,x:[1.5,0.75],show:{grid:true,svd:false,x:true},T:2.5,preset:0,
+  view:{h:3},anim:{on:false,paused:false,el:0,last:0}};
+const shown=()=>{const t=state.t,M=state.M;return [1-t+t*M[0],t*M[1],t*M[2],1-t+t*M[3]];};
+// view: half-height in data units, chosen after drags so that everything fits
+function refit(){
+  const M=state.M,e1=[M[0],M[2]],e2=[M[1],M[3]];
+  let pts=[[1,1],e1,e2,addv(e1,e2)];
+  if(state.show.svd){const s=svd(M);pts.push(s.Av1,scl(s.Av1,-1),s.Av2,scl(s.Av2,-1));}
+  if(state.show.x)pts.push(state.x,app(M,state.x));
+  let m=1.5;for(const p of pts)m=Math.max(m,Math.abs(p[0])/asp(),Math.abs(p[1]));
+  state.view.h=Math.min(7,m*1.15+0.25);
+}
+let ASP=1.6;const asp=()=>ASP;
+
+/* ---------- layout ---------- */
+let W=0,H=0,dpr=1,A=null,narrow=false,S=1,OX=0,OY=0;
+function layout(){
+  dpr=window.devicePixelRatio||1;
+  W=cv.parentElement.clientWidth;narrow=W<560;
+  H=narrow?Math.round(clamp(W*1.05+70,440,640)):Math.round(clamp(W*0.5,480,620));
+  cv.style.height=H+'px';const bw=Math.round(W*dpr),bh=Math.round(H*dpr);if(cv.width!==bw)cv.width=bw;if(cv.height!==bh)cv.height=bh;
+  const top=narrow?62:42,bot=28,side=10;
+  A={x:side,y:top,w:W-2*side,h:H-top-bot};ASP=A.w/A.h;
+  S=A.h/(2*state.view.h);OX=A.x+A.w/2;OY=A.y+A.h/2;
+}
+const X=x=>OX+x*S,Y=y=>OY-y*S,PX=p=>[X(p[0]),Y(p[1])];
+const toData=(px,py)=>[(px-OX)/S,(OY-py)/S];
+
+/* ---------- drawing helpers ---------- */
+function text(t,x,y,o){o=o||{};const sz=o.size||12;ctx.font=(o.w||'400')+' '+sz+'px '+FONT;
+  ctx.textAlign=o.al||'left';ctx.textBaseline=o.bl||'alphabetic';
+  if(o.bg){const wd=ctx.measureText(t).width,hh=sz+6;let bx=x;if(ctx.textAlign==='center')bx-=wd/2;else if(ctx.textAlign==='right')bx-=wd;
+    let by=y-sz;if(ctx.textBaseline==='middle')by=y-hh/2;
+    ctx.fillStyle='rgba(20,32,53,0.88)';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(bx-4,by-1,wd+8,hh,4);else ctx.rect(bx-4,by-1,wd+8,hh);ctx.fill();}
+  ctx.fillStyle=o.c||COL.text;ctx.fillText(t,x,y);return ctx.measureText(t).width;}
+function line(x1,y1,x2,y2,c,w,dash){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=c;ctx.lineWidth=w||1;ctx.setLineDash(dash||[]);ctx.stroke();ctx.setLineDash([]);}
+function dot(x,y,r,fill,stroke,lw){ctx.beginPath();ctx.arc(x,y,r,0,TWO_PI);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||1.5;ctx.stroke();}}
+let BOX=[];
+function free(l,t,r,b){if(l<A.x+2||r>A.x+A.w-2||t<A.y+2||b>A.y+A.h-2)return false;return !BOX.some(q=>l<q[2]&&r>q[0]&&t<q[3]&&b>q[1]);}
+function block(x,y,r){BOX.push([x-r,y-r,x+r,y+r]);}
+// label near pixel point: tries 8 compass positions at growing distance, the preferred direction first
+function labAt(t,px,py,o,dir){o=Object.assign({size:12,c:COL.strong,w:'400'},o||{});ctx.font=o.w+' '+o.size+'px '+FONT;
+  const wd=ctx.measureText(t).width+8,hh=o.size+6,d0=o.d===undefined?10:o.d;
+  const pref=dir===undefined?-PI/4:dir;
+  const comp=[];for(let k=0;k<8;k++){const a=k*PI/4;comp.push([a,Math.abs(((a-pref)%TWO_PI+3*PI)%TWO_PI-PI)]);}
+  comp.sort((p,q)=>p[1]-q[1]);
+  const box=(a,d)=>{const c=Math.cos(a),s=Math.sin(a);let l,tp;
+    if(Math.abs(c)<0.3)l=px-wd/2;else if(c>0)l=px+d*(Math.abs(s)>0.3?0.75:1);else l=px-d*(Math.abs(s)>0.3?0.75:1)-wd;
+    if(Math.abs(s)<0.3)tp=py-hh/2;else if(s>0)tp=py+d*(Math.abs(c)>0.3?0.75:1);else tp=py-d*(Math.abs(c)>0.3?0.75:1)-hh;
+    return [l,tp,l+wd,tp+hh];};
+  let pick=null;
+  for(const d of (o.near?[d0,d0+10]:[d0,d0+12,d0+28,d0+50])){for(const [a] of comp){const b=box(a,d);if(free(b[0],b[1],b[2],b[3])){pick=b;break;}}if(pick)break;}
+  if(!pick&&o.force){const b=box(comp[0][0],d0);const dx=clamp(b[0],A.x+2,A.x+A.w-2-wd)-b[0],dy=clamp(b[1],A.y+2,A.y+A.h-2-hh)-b[1];pick=[b[0]+dx,b[1]+dy,b[2]+dx,b[3]+dy];}
+  if(!pick)return false;
+  BOX.push(pick);text(t,(pick[0]+pick[2])/2,(pick[1]+pick[3])/2,{size:o.size,c:o.c,w:o.w,al:'center',bl:'middle',bg:true});return true;}
+function arrowPx(x0,y0,x1,y1,c,w,dash){
+  const L=Math.hypot(x1-x0,y1-y0);if(L<0.5)return;const ux=(x1-x0)/L,uy=(y1-y0)/L;const hs=Math.min(10+w,L*0.45);
+  line(x0,y0,x1-ux*hs*0.8,y1-uy*hs*0.8,c,w,dash);
+  if(hs>2){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x1-ux*hs-uy*hs*0.42,y1-uy*hs+ux*hs*0.42);ctx.lineTo(x1-ux*hs+uy*hs*0.42,y1-uy*hs-ux*hs*0.42);ctx.closePath();ctx.fillStyle=c;ctx.fill();}
+  for(let s=0.25;s<0.95;s+=0.25)block(x0+(x1-x0)*s,y0+(y1-y0)*s,5);
+}
+const arrow=(p0,p1,c,w,dash)=>{const a=PX(p0),b=PX(p1);arrowPx(a[0],a[1],b[0],b[1],c,w,dash);};
+function plabel(p,t,o){const [x,y]=PX(p);const dir=len(p)*S<3?-PI/4:Math.atan2(y-OY,x-OX);return labAt(t,x,y,o,dir);}
+function poly(P){ctx.beginPath();P.forEach((p,i)=>{const q=PX(p);if(i)ctx.lineTo(q[0],q[1]);else ctx.moveTo(q[0],q[1]);});ctx.closePath();}
+let HATCH=null;
+function hatch(){if(HATCH)return HATCH;const c=document.createElement('canvas');c.width=c.height=10;const g=c.getContext('2d');
+  g.fillStyle='rgba(214,214,214,0.06)';g.fillRect(0,0,10,10);g.strokeStyle='rgba(214,214,214,0.30)';g.lineWidth=1.2;
+  g.beginPath();g.moveTo(-2,12);g.lineTo(12,-2);g.moveTo(-2,2);g.lineTo(2,-2);g.moveTo(8,12);g.lineTo(12,8);g.stroke();
+  HATCH=ctx.createPattern(c,'repeat');return HATCH;}
+
+/* ---------- grid ---------- */
+function niceStep(){const pu=S;return pu>=180?0.25:pu>=90?0.5:pu>=40?1:2;}
+function grid(){
+  const st=niceStep();
+  const xl=(A.x-OX)/S,xh=(A.x+A.w-OX)/S,yl=(OY-A.y-A.h)/S,yh=(OY-A.y)/S;
+  ctx.save();ctx.beginPath();ctx.rect(A.x,A.y,A.w,A.h);ctx.clip();
+  for(let k=Math.ceil(xl/st);k*st<=xh;k++)if(k)line(X(k*st),A.y,X(k*st),A.y+A.h,COL.grid0,1);
+  for(let k=Math.ceil(yl/st);k*st<=yh;k++)if(k)line(A.x,Y(k*st),A.x+A.w,Y(k*st),COL.grid0,1);
+  line(A.x,OY,A.x+A.w,OY,COL.axis,1.2);line(OX,A.y,OX,A.y+A.h,COL.axis,1.2);
+  ctx.restore();
+  for(let k=Math.ceil(xl/st);k*st<=xh;k++){if(!k)continue;const px=X(k*st);if(px<A.x+14||px>A.x+A.w-26)continue;line(px,OY-3,px,OY+3,COL.muted,1);
+    text(fnum(k*st,2),px,OY+15,{size:11,c:COL.muted,al:'center'});}
+  for(let k=Math.ceil(yl/st);k*st<=yh;k++){if(!k)continue;const py=Y(k*st);if(py<A.y+18||py>A.y+A.h-8)continue;line(OX-3,py,OX+3,py,COL.muted,1);
+    text(fnum(k*st,2),OX-7,py,{size:11,c:COL.muted,al:'right',bl:'middle'});}
+  text('0',OX-6,OY+15,{size:11,c:COL.muted,al:'right'});
+  text('x₁',A.x+A.w-6,OY-8,{size:12,c:COL.text,al:'right'});
+  text('x₂',OX+8,A.y+14,{size:12,c:COL.text});
+  BOX.push([A.x+A.w-30,OY-24,A.x+A.w,OY+20],[OX-4,A.y,OX+30,A.y+22],[A.x,OY-1,A.x+A.w,OY+20],[OX-34,A.y,OX-1,A.y+A.h]);
+}
+// image of the integer grid under M
+function imageGrid(M){
+  const R=Math.ceil(2*state.view.h*Math.max(1,ASP))+2;
+  // only draw lines whose image is not degenerate to a point
+  ctx.save();ctx.beginPath();ctx.rect(A.x,A.y,A.w,A.h);ctx.clip();
+  const n=Math.min(40,Math.ceil(R/Math.max(0.05,Math.min(len([M[0],M[2]]),len([M[1],M[3]]))||1)));
+  const span=Math.min(60,n+2);
+  for(let k=-span;k<=span;k++){
+    const p0=app(M,[k,-span]),p1=app(M,[k,span]);line(X(p0[0]),Y(p0[1]),X(p1[0]),Y(p1[1]),k===0?'rgba(214,214,214,0.36)':COL.grid1,k===0?1.2:1);
+    const q0=app(M,[-span,k]),q1=app(M,[span,k]);line(X(q0[0]),Y(q0[1]),X(q1[0]),Y(q1[1]),k===0?'rgba(214,214,214,0.36)':COL.grid1,k===0?1.2:1);
+  }
+  ctx.restore();
+}
+
+/* ---------- render ---------- */
+let K={};
+function compute(){const M=shown();K={M,D:det(M),e1:[M[0],M[2]],e2:[M[1],M[3]],sv:svd(M),Ax:app(M,state.x)};}
+function header(){
+  const k=K,M=k.M,D=k.D,ori=Math.abs(D)<1e-9?'squashed onto a line':D>0?'orientation kept':'orientation reversed';
+  const pre=state.t<1?'det M(t)':'det A';
+  return [pre+' = a·d − b·c = '+par(M[0])+' · '+par(M[3])+' − '+par(M[1])+' · '+par(M[2])+' = '+fnum(D,3),
+    'unit square (area 1) → area |det| = '+fnum(Math.abs(D),3)+'   ·   '+ori];
+}
+const par=v=>v<0?'('+fnum(v,2)+')':fnum(v,2);
+function draw(){
+  layout();BOX=[];compute();
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.fillStyle=COL.panel;ctx.fillRect(0,0,W,H);
+  const k=K,M=k.M,Z=[0,0];
+  const hl=header();
+  if(narrow){text(hl[0],14,22,{size:12.5,w:'600',c:COL.strong});text(hl[1],14,41,{size:12,c:COL.muted});}
+  else{const w1=text(hl[0],16,26,{size:13,w:'600',c:COL.strong});text('   ·   '+hl[1],16+w1,26,{size:13,c:COL.muted});}
+  grid();
+  ctx.save();ctx.beginPath();ctx.rect(A.x,A.y,A.w,A.h);ctx.clip();ctx.restore();
+  if(state.show.grid)imageGrid(M);
+  ctx.save();ctx.beginPath();ctx.rect(A.x,A.y,A.w,A.h);ctx.clip();
+  // unit square before the map
+  poly([Z,[1,0],[1,1],[0,1]]);ctx.strokeStyle=COL.help;ctx.lineWidth=1.2;ctx.setLineDash([5,4]);ctx.stroke();ctx.setLineDash([]);
+  // image parallelogram
+  const e1=k.e1,e2=k.e2,s=addv(e1,e2),D=k.D;
+  poly([Z,e1,s,e2]);ctx.fillStyle=D<0?hatch():COL.fill;ctx.fill();ctx.strokeStyle=COL.strong;ctx.lineWidth=1.4;ctx.stroke();
+  // det = 0: show the image line
+  const deg=Math.abs(D)<1e-9;
+  if(deg){const dir=len(e1)>len(e2)?e1:e2,L=len(dir);
+    if(L>1e-9){const u=scl(dir,1/L),far=4*state.view.h*Math.max(1,ASP);line(X(-u[0]*far),Y(-u[1]*far),X(u[0]*far),Y(u[1]*far),COL.help,1.3,[7,5]);}}
+  // unit circle -> ellipse
+  const sv=k.sv;
+  if(state.show.svd){
+    ctx.beginPath();ctx.arc(OX,OY,S,0,TWO_PI);ctx.strokeStyle=COL.help;ctx.lineWidth=1.1;ctx.setLineDash([3,4]);ctx.stroke();ctx.setLineDash([]);
+    ctx.beginPath();for(let i=0;i<=240;i++){const a=TWO_PI*i/240,q=PX(app(M,[Math.cos(a),Math.sin(a)]));if(i)ctx.lineTo(q[0],q[1]);else ctx.moveTo(q[0],q[1]);}
+    ctx.strokeStyle=COL.strong;ctx.lineWidth=1.6;ctx.stroke();
+    arrow(Z,sv.v1,COL.help,1.2,[4,3]);arrow(Z,sv.v2,COL.help,1.2,[4,3]);
+    if(sv.s1>1e-9)arrow(Z,sv.Av1,COL.strong,2);if(sv.s2>1e-6)arrow(Z,sv.Av2,COL.e2,2);
+  }
+  // original basis vectors
+  arrow(Z,[1,0],COL.muted,1.4);arrow(Z,[0,1],COL.muted,1.4);
+  // test vector
+  if(state.show.x){
+    const x=state.x,a1=scl(e1,x[0]);
+    arrow(Z,a1,COL.ghost,1.3,[6,4]);arrow(a1,k.Ax,COL.ghost,1.3,[6,4]);
+    line(X(x[0]),Y(x[1]),X(k.Ax[0]),Y(k.Ax[1]),'rgba(214,214,214,0.20)',1,[2,4]);
+    dot(...PX(k.Ax),5.5,COL.strong);block(...PX(k.Ax),9);
+  }
+  // columns of A
+  arrow(Z,e1,COL.strong,2.6);arrow(Z,e2,COL.e2,2.6);
+  ctx.restore();
+  // handles and labels (outside the clip so labels can use the full scene)
+  const hd=(p,big)=>{const [x,y]=PX(p);if(x<A.x||x>A.x+A.w||y<A.y||y>A.y+A.h)return;if(big){dot(x,y,11,'rgba(244,244,244,0.08)');dot(x,y,6.5,COL.strong,COL.panel,2);}else dot(x,y,6,COL.panel,COL.strong,2);block(x,y,12);};
+  hd(e1,true);hd(e2,true);if(state.show.x)hd(state.x,false);
+  const pre=state.t<1?'M(t)':'A';
+  plabel(e1,pre+'e₁ = '+fv(e1),{force:true,w:'600'});
+  plabel(e2,pre+'e₂ = '+fv(e2),{force:true,w:'600',c:COL.text});
+  if(state.show.x){plabel(k.Ax,pre+'x = '+fv(k.Ax),{force:true});plabel(state.x,'x = '+fv(state.x),{force:true,c:COL.text});}
+  const cen0=scl(s,0.5);
+  labAt(Math.abs(D)<1e-9?'det = 0, area 0':(D>0?'area = det = ':'det = '+fnum(D,2)+', area = ')+fnum(Math.abs(D),2),X(cen0[0]),Y(cen0[1]),{size:12,c:COL.strong,d:0,force:true},PI/2);
+  if(state.show.svd){if(sv.s1>1e-9)plabel(sv.Av1,'σ₁ = '+fnum(sv.s1,3),{size:11.5,c:COL.strong});if(sv.s2>1e-6)plabel(sv.Av2,'σ₂ = '+fnum(sv.s2,3),{size:11.5,c:COL.text});}
+  if(state.show.x&&!narrow&&Math.abs(state.x[0])>0.05&&Math.abs(state.x[1])>0.05)plabel(scl(K.e1,state.x[0]),'x₁·'+pre+'e₁',{size:11,c:COL.muted});
+  labAt('e₁',X(1),Y(0),{size:11,c:COL.muted,d:6,near:true},PI/2);
+  labAt('e₂',X(0),Y(1),{size:11,c:COL.muted,d:6,near:true},PI);
+  // area label at the centre of the parallelogram
+  labAt('unit square, area 1',X(0.5),Y(1),{size:11,c:COL.muted,d:6},-PI/2);
+  if(state.show.svd){
+    plabel(sv.v1,'v₁',{size:11,c:COL.muted});plabel(sv.v2,'v₂',{size:11,c:COL.muted});
+  }
+  if(deg&&(len(e1)>1e-9||len(e2)>1e-9)){const dir=len(e1)>len(e2)?e1:e2,u=scl(dir,1/len(dir)),p=scl(u,-Math.min(state.view.h*0.8,2.2));plabel(p,'image of A: one line (rank 1)',{size:11,c:COL.muted});}
+  // status line
+  const an=state.anim;
+  const status=(an.on?(an.paused?'paused · ':'playing · '):'')+(narrow?'t = '+fnum(state.t,2)+' · I → A in '+state.T+' s, constant':'M(t) = (1 − t) I + t A,  t = '+fnum(state.t,2)+'   ·   playback: I → A in '+state.T+' s, constant rate');
+  text(status,A.x+6,H-9,{size:narrow?11:12,c:an.on?COL.strong:COL.muted});
+  updatePanel();
+}
+
+/* ---------- panels ---------- */
+function rankOf(M){const D=det(M);if(Math.abs(D)>1e-9)return 2;return M.some(v=>Math.abs(v)>1e-9)?1:0;}
+function updatePanel(){
+  const k=K,M=k.M,t=state.t;
+  ['a','b','c','d'].forEach((n,i)=>{const el=$('m-'+n);if(document.activeElement!==el)el.value=fnum(state.M[i],4).replace('−','-');});
+  const sl=$('sl-t');if(document.activeElement!==sl)sl.value=t;$('val-t').textContent=fnum(t,2)+(t>=1?' (A itself)':t<=0?' (identity)':'');
+  document.querySelectorAll('[data-show]').forEach(b=>b.setAttribute('aria-pressed',String(state.show[b.dataset.show])));
+  document.querySelectorAll('[data-rate]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.rate===state.T)));
+  document.querySelectorAll('[data-pre]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.pre===state.preset)));
+  $('btn-pause').textContent=state.anim.on&&state.anim.paused?'▶ Resume':'⏸ Pause';$('btn-pause').disabled=!state.anim.on;
+  $('rate-note').textContent='The morph runs from t = 0 to 1 in '+state.T+' s at a constant rate.';
+  $('preset-note').textContent=state.preset>=0?PRESETS[state.preset][2]:'Your own matrix.';
+  const nm=t<1?'M(t)':'A',kv=[],row=(a,b)=>kv.push('<dt>'+a+'</dt><dd>'+b+'</dd>'),sep=()=>kv.push('<div class="sep"></div>');
+  if(t<1)row('shown','M(t), t = '+fnum(t,2));
+  row(nm+'e₁ (1st column)',fv(k.e1,3));row(nm+'e₂ (2nd column)',fv(k.e2,3));
+  sep();
+  const D=k.D;row('det '+nm+' = ad − bc',fnum(D,4));row('area of parallelogram',fnum(Math.abs(D),4));
+  row('orientation',Math.abs(D)<1e-9?'— (det = 0)':D>0?'kept':'reversed');row('rank',String(rankOf(M)));
+  if(state.show.svd){sep();row('σ₁, σ₂',fnum(k.sv.s1,4)+', '+fnum(k.sv.s2,4));row('σ₁ · σ₂',fnum(k.sv.s1*k.sv.s2,4));}
+  if(state.show.x){sep();row('x',fv(state.x,2));row(nm+'x = x₁·'+nm+'e₁ + x₂·'+nm+'e₂',fv(k.Ax,3));}
+  const vd=Math.abs(D)<1e-9?'det = 0: the plane is squashed, A has no inverse.':
+    (D>0?'det > 0: areas scale by '+fnum(D,3)+', orientation kept.':'det < 0: areas scale by '+fnum(-D,3)+', the plane is flipped.');
+  kv.push('<div class="verdict">'+vd+'</div>');
+  $('results').innerHTML=kv.join('');
+  if($('check').open)scheduleCheck();
+}
+
+/* ---------- check ---------- */
+let chk=0;
+function scheduleCheck(){if(!chk)chk=requestAnimationFrame(()=>{chk=0;renderCheck();});}
+function shoelace(P){let s=0;for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length];s+=p[0]*q[1]-q[0]*p[1];}return s/2;}
+function renderCheck(){
+  const M=K.M,D=K.D,sv=K.sv,ok=[];let h='';
+  const tk=(v,tol)=>{const g=v<=tol;ok.push(g);return fe(v)+' '+(g?'✓':'✗');};
+  h+='<p>All checks use the matrix shown in the scene'+(state.t<1?', M(t) with t = '+fnum(state.t,2):', A')+' = ( '+fnum(M[0],4)+'  '+fnum(M[1],4)+' ; '+fnum(M[2],4)+'  '+fnum(M[3],4)+' ).</p>';
+  // 1 area of the image of the unit square by counting: shoelace of the mapped square, plus a fine grid of mapped small squares
+  const sq=[[0,0],[1,0],[1,1],[0,1]].map(p=>app(M,p)),a1=shoelace(sq);
+  const n=40;let a2=0;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const c=[[i/n,j/n],[(i+1)/n,j/n],[(i+1)/n,(j+1)/n],[i/n,(j+1)/n]].map(p=>app(M,p));a2+=shoelace(c);}
+  h+='<p><b>1. Signed area of the image of the unit square.</b> Shoelace formula on the four mapped corners: '+fnum(a1,12)+'; sum over the '+n*n+' mapped grid cells of side 1/'+n+': '+fnum(a2,12)+'; formula ad − bc = '+fnum(D,12)+'. Differences '+tk(Math.abs(a1-D),1e-12*(Math.abs(D)+1))+' and '+tk(Math.abs(a2-D),1e-11*(Math.abs(D)+1))+'.</p>';
+  // 2 ellipse area: polygon with N vertices on the unit circle mapped by M
+  const N=4096,P=[];for(let i=0;i<N;i++){const a=TWO_PI*i/N;P.push(app(M,[Math.cos(a),Math.sin(a)]));}
+  const ae=shoelace(P),ex=PI*D,dlt=TWO_PI/N,rel=dlt*dlt/6;
+  const diff=Math.abs(ae-ex),allow=Math.abs(ex)*rel*1.05+1e-12;
+  h+='<p><b>2. Area of the image of the unit disc.</b> The unit circle sampled at N = '+N+' points and mapped: polygon area '+fnum(ae,10)+'. Analytical π · det = '+fnum(ex,10)+'. Difference '+fe(diff)+'; an inscribed N-gon is expected to fall short by the relative amount (2π/N)²/6 = '+fe(rel)+', i.e. '+fe(Math.abs(ex)*rel)+' '+(diff<=allow?'✓':'✗')+'.</p>';ok.push(diff<=allow);
+  // 3 singular values: max and min of |M u| over the unit circle
+  const f=a=>len(app(M,[Math.cos(a),Math.sin(a)]));
+  const ext=sgn=>{let best=0,bv=sgn*f(0);const m=3600;for(let i=1;i<m;i++){const a=PI*i/m,v=sgn*f(a);if(v>bv){bv=v;best=a;}}
+    let lo=best-PI/m,hi=best+PI/m;const g=(Math.sqrt(5)-1)/2;for(let it=0;it<80;it++){const m1=hi-g*(hi-lo),m2=lo+g*(hi-lo);if(sgn*f(m1)>sgn*f(m2))hi=m2;else lo=m1;}
+    return [(lo+hi)/2,f((lo+hi)/2)];};
+  const [amax,smax]=ext(1),[amin,smin]=ext(-1);
+  const angDiff=(a,b)=>{let d=Math.abs(((a-b)%PI+PI)%PI);return Math.min(d,PI-d);};
+  h+='<p><b>3. Singular values.</b> Search over the unit circle (3600 angles, then golden-section refinement) for the longest and shortest image |M u|, against σ₁,₂² = (S ± √(S² − 4 det²))/2 with S = '+fnum(sv.S,6)+':</p>';
+  h+='<div class="tablewrap"><table><thead><tr><th></th><th>numerical</th><th>analytical</th><th>difference</th></tr></thead><tbody>';
+  h+='<tr><td>σ₁ = max |Mu|</td><td>'+fnum(smax,10)+'</td><td>'+fnum(sv.s1,10)+'</td><td>'+tk(Math.abs(smax-sv.s1),1e-9*(sv.s1+1))+'</td></tr>';
+  h+='<tr><td>σ₂ = min |Mu|</td><td>'+fnum(smin,10)+'</td><td>'+fnum(sv.s2,10)+'</td><td>'+tk(Math.abs(smin-sv.s2),1e-7*(sv.s1+1))+'</td></tr>';
+  const sep=Math.abs(sv.s1-sv.s2)>1e-4*(sv.s1+1e-9);
+  if(sep){const d1=angDiff(amax,sv.th);h+='<tr><td>direction v₁ (angle)</td><td>'+fnum(((amax%PI)+PI)%PI/DEG,6)+'°</td><td>'+fnum(((sv.th%PI)+PI)%PI/DEG,6)+'°</td><td>'+tk(d1/DEG,1e-4)+'</td></tr>';}
+  h+='<tr><td>σ₁ · σ₂</td><td>'+fnum(smax*smin,10)+'</td><td>|det| = '+fnum(Math.abs(D),10)+'</td><td>'+tk(Math.abs(smax*smin-Math.abs(D)),1e-7*(sv.s1*sv.s1+1))+'</td></tr>';
+  h+='</tbody></table></div>';
+  if(!sep)h+='<p>σ₁ = σ₂: the circle maps to a circle, every direction is a singular direction, so no angle is compared.</p>';
+  const dp=Math.abs(sv.Av1[0]*sv.Av2[0]+sv.Av1[1]*sv.Av2[1]);
+  h+='<p><b>4. Perpendicular axes.</b> Av₁ · Av₂ = '+fe(dp)+' (should be 0) '+(dp<=1e-12*(sv.S+1)?'✓':'✗')+'.</p>';ok.push(dp<=1e-12*(sv.S+1));
+  const all=ok.every(Boolean);
+  h+='<p><b>'+(all?'All checks agree ✓':'Mismatch: see the entries marked ✗')+'</b></p>';
+  $('check-body').innerHTML=h;$('check-body').dataset.ok=String(all);
+}
+$('check').addEventListener('toggle',()=>{if($('check').open)renderCheck();});
+
+/* ---------- playback ---------- */
+let raf=0;
+function startAnim(){const an=state.anim;an.on=true;an.paused=false;an.el=0;an.last=performance.now();state.t=0;if(!raf)raf=requestAnimationFrame(tick);draw();}
+function stopAnim(){state.anim.on=false;state.anim.paused=false;}
+function tick(now){raf=0;const an=state.anim;if(!an.on)return;
+  if(!an.paused)an.el+=clamp((now-an.last)/1000,0,0.1);
+  an.last=now;state.t=clamp(an.el/state.T,0,1);
+  if(an.el>=state.T){state.t=1;an.on=false;draw();return;}
+  draw();raf=requestAnimationFrame(tick);}
+
+/* ---------- interaction ---------- */
+let drag=null;
+function pos(e){const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];}
+function hit(px,py){const tol=narrow?24:16;const c=[['e1',K.e1],['e2',K.e2]];if(state.show.x)c.push(['x',state.x]);
+  let best=null,bd=1e9;for(const [nm,p] of c){const [x,y]=PX(p),d=Math.hypot(px-x,py-y);if(d<bd||(d===bd&&nm!=='x')){bd=d;best=nm;}}return bd<=tol?best:null;}
+function snap(p){const tol=7/S;const g=[Math.round(p[0]*4)/4,Math.round(p[1]*4)/4];
+  const q=[Math.abs(g[0]-p[0])<tol?g[0]:Math.round(p[0]*100)/100,Math.abs(g[1]-p[1])<tol?g[1]:Math.round(p[1]*100)/100];
+  return [clamp(q[0],-EMAX,EMAX),clamp(q[1],-EMAX,EMAX)];}
+cv.addEventListener('pointerdown',e=>{const [px,py]=pos(e),h=hit(px,py);if(!h)return;drag=h;
+  if(h!=='x'&&state.t<1){stopAnim();state.t=1;}
+  cv.setPointerCapture(e.pointerId);e.preventDefault();draw();});
+cv.addEventListener('pointermove',e=>{const [px,py]=pos(e);
+  if(!drag){cv.style.cursor=hit(px,py)?'grab':'default';return;}
+  const q=snap(toData(clamp(px,A.x+6,A.x+A.w-6),clamp(py,A.y+6,A.y+A.h-6)));
+  if(drag==='e1'){state.M[0]=q[0];state.M[2]=q[1];state.preset=-1;}
+  else if(drag==='e2'){state.M[1]=q[0];state.M[3]=q[1];state.preset=-1;}
+  else state.x=q;
+  draw();});
+const end=()=>{if(drag){drag=null;refit();draw();}};
+cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+
+/* ---------- controls ---------- */
+['a','b','c','d'].forEach((n,i)=>{$('m-'+n).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(!isFinite(v))return;
+  state.M[i]=clamp(v,-EMAX,EMAX);state.preset=-1;stopAnim();state.t=1;refit();draw();});
+  $('m-'+n).addEventListener('change',()=>{draw();});});
+$('sl-t').addEventListener('input',e=>{stopAnim();state.t=+e.target.value;draw();});
+$('btn-start').addEventListener('click',startAnim);
+$('btn-pause').addEventListener('click',()=>{const an=state.anim;if(!an.on)return;an.paused=!an.paused;an.last=performance.now();if(!an.paused&&!raf)raf=requestAnimationFrame(tick);draw();});
+$('presets').innerHTML=PRESETS.map((p,i)=>'<button class="pill" type="button" data-pre="'+i+'">'+p[0]+'</button>').join('');
+document.querySelectorAll('[data-pre]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.pre;state.M=PRESETS[i][1].slice();state.preset=i;
+  if(i===6)state.show.svd=true;refit();startAnim();}));
+document.querySelectorAll('[data-show]').forEach(b=>b.addEventListener('click',()=>{const n=b.dataset.show;state.show[n]=!state.show[n];refit();draw();}));
+document.querySelectorAll('[data-rate]').forEach(b=>b.addEventListener('click',()=>{state.T=+b.dataset.rate;startAnim();}));
+let rz=0;window.addEventListener('resize',()=>{if(!rz)rz=requestAnimationFrame(()=>{rz=0;layout();refit();draw();});});
+layout();refit();draw();
+window.__viz={state,draw,renderCheck,svd,shoelace};
+})();
+</script>
+
+</body></html>

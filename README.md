@@ -6,11 +6,16 @@ Linear algebra was the first course at TU Munich where pictures helped me more t
 
 **Try it:** https://lukasschreyoegg.github.io/linear-algebra-visualizations/
 
+## Linear maps
+
+![What does a matrix do to the plane?](linear-maps/preview.png)
+
+**What does a matrix do to the plane?** Drag the tips of Ae₁ and Ae₂: the columns of A say where the two unit vectors go, and the whole grid follows. The unit square becomes a parallelogram with signed area det A, and the unit circle becomes an ellipse with semi-axes σ₁ and σ₂.
+
+The idea, where it comes back and a numerical check are under *How it works* and *Check* on the page.
+
 ## Planned pages
 
-The first pages are being built:
-
-- Linear maps: drag the images of the basis vectors and watch the grid deform; the determinant as signed area
 - Eigenvectors: the directions a matrix only stretches
 - Systems of linear equations: lines and planes that meet in a point, nowhere or along a line
 - Change of basis: the same vector in two coordinate systems
